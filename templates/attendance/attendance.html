@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Attendance{% endblock %}
+{% block page_title %}Attendance{% endblock %}
+{% block content %}
+
+<div class="punch-card">
+  <div>
+    <div class="punch-status">
+      {% if open_record %}Checked in since{% else %}Not checked in{% endif %}
+    </div>
+    <div class="punch-time">
+      {% if open_record %}{{ open_record.check_in|date:"g:i A, M d" }}{% else %}—{% endif %}
+    </div>
+  </div>
+  {% if open_record %}
+  <form method="post" action="{% url 'attendance:check_out' %}">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-primary">Check Out</button>
+  </form>
+  {% else %}
+  <form method="post" action="{% url 'attendance:check_in' %}">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-primary">Check In</button>
+  </form>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>My recent shifts</h2>
+  {% if history %}
+  <table class="ledger">
+    <thead><tr><th>Check In</th><th>Check Out</th><th class="num">Hours</th></tr></thead>
+    <tbody>
+      {% for record in history %}
+      <tr>
+        <td class="mono">{{ record.check_in|date:"Y-m-d H:i" }}</td>
+        <td class="mono">{% if record.check_out %}{{ record.check_out|date:"Y-m-d H:i" }}{% else %}<span class="tag tag-low">Open</span>{% endif %}</td>
+        <td class="num">{{ record.hours_worked|default:"—" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state">No attendance history yet.</div>
+  {% endif %}
+</div>
+{% endblock %}

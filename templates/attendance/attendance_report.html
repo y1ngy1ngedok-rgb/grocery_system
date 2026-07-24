@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Attendance Report{% endblock %}
+{% block page_title %}Attendance Report{% endblock %}
+{% block content %}
+{% if records %}
+<table class="ledger">
+  <thead><tr><th>Employee</th><th>Check In</th><th>Check Out</th><th class="num">Hours</th></tr></thead>
+  <tbody>
+    {% for record in records %}
+    <tr>
+      <td>{{ record.employee.get_full_name|default:record.employee.username }}</td>
+      <td class="mono">{{ record.check_in|date:"Y-m-d H:i" }}</td>
+      <td class="mono">{% if record.check_out %}{{ record.check_out|date:"Y-m-d H:i" }}{% else %}<span class="tag tag-low">Open</span>{% endif %}</td>
+      <td class="num">{{ record.hours_worked|default:"—" }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<div class="empty-state">No attendance records yet.</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Financial Reports{% endblock %}
+{% block page_title %}Financial Reports{% endblock %}
+{% block page_actions %}
+<a href="{% url 'finance:report_export' %}?period={{ period }}&date={{ ref_date|date:'Y-m-d' }}" class="btn btn-secondary">Export CSV</a>
+{% endblock %}
+{% block content %}
+
+<form method="get" class="toolbar">
+  {{ form.period }}
+  {{ form.date }}
+  <button type="submit" class="btn btn-secondary">Update</button>
+</form>
+
+<h2 class="mt-0">{{ label }}</h2>
+
+<div class="stat-grid">
+  <div class="stat-card accent-forest">
+    <span class="stat-label">Total Income</span>
+    <span class="stat-value">${{ total_income|floatformat:2 }}</span>
+    <span class="stat-sub">{{ sales_count }} sale{{ sales_count|pluralize }}</span>
+  </div>
+  <div class="stat-card accent-signal">
+    <span class="stat-label">Stock Purchase Cost</span>
+    <span class="stat-value">${{ total_purchase_cost|floatformat:2 }}</span>
+  </div>
+  <div class="stat-card accent-signal">
+    <span class="stat-label">Other Expenses</span>
+    <span class="stat-value">${{ total_other_expenses|floatformat:2 }}</span>
+  </div>
+  <div class="stat-card accent-harvest">
+    <span class="stat-label">Net Profit</span>
+    <span class="stat-value">${{ profit|floatformat:2 }}</span>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Expenses in this period</h2>
+  {% if expenses %}
+  <table class="ledger">
+    <thead><tr><th>Description</th><th>Category</th><th>Date</th><th class="num">Amount</th></tr></thead>
+    <tbody>
+      {% for expense in expenses %}
+      <tr>
+        <td>{{ expense.description }}</td>
+        <td>{{ expense.get_category_display }}</td>
+        <td class="mono">{{ expense.date_incurred }}</td>
+        <td class="num">${{ expense.amount }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state">No operating expenses logged for this period.</div>
+  {% endif %}
+</div>
+{% endblock %}

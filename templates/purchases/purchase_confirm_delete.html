@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Delete Purchase{% endblock %}
+{% block page_title %}Delete Purchase #{{ purchase.pk }}{% endblock %}
+{% block content %}
+<div class="card" style="max-width:480px;">
+  <p>Deleting this purchase will reverse the stock it added. Are you sure?</p>
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-actions">
+      <button type="submit" class="btn btn-danger">Delete Purchase</button>
+      <a href="{% url 'purchases:purchase_list' %}" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

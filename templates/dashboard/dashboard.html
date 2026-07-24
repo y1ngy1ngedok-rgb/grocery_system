@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block content %}
+
+<div class="stat-grid">
+  <div class="stat-card accent-forest">
+    <span class="stat-label">Today's Income</span>
+    <span class="stat-value">${{ today_income|floatformat:2 }}</span>
+    <span class="stat-sub">{{ todays_sales_count }} sale{{ todays_sales_count|pluralize }}</span>
+  </div>
+  <div class="stat-card accent-signal">
+    <span class="stat-label">Today's Expenses</span>
+    <span class="stat-value">${{ today_expenses|floatformat:2 }}</span>
+    <span class="stat-sub">Purchases + operating costs</span>
+  </div>
+  <div class="stat-card accent-harvest">
+    <span class="stat-label">Today's Profit</span>
+    <span class="stat-value">${{ today_profit|floatformat:2 }}</span>
+    <span class="stat-sub">Income minus expenses</span>
+  </div>
+  <div class="stat-card accent-info">
+    <span class="stat-label">Inventory Value</span>
+    <span class="stat-value">${{ total_stock_value|floatformat:2 }}</span>
+    <span class="stat-sub">{{ total_products }} active product{{ total_products|pluralize }}</span>
+  </div>
+</div>
+
+<div class="two-col">
+  <div class="card">
+    <h2>Sales — last 7 days</h2>
+    <canvas id="salesTrendChart" height="110"></canvas>
+  </div>
+
+  <div class="card">
+    <h2>Low Stock Alerts</h2>
+    {% if low_stock_products %}
+    <table class="ledger">
+      <thead><tr><th>Product</th><th class="num">In Stock</th><th class="num">Reorder At</th></tr></thead>
+      <tbody>
+        {% for product in low_stock_products %}
+        <tr>
+          <td><a href="{% url 'inventory:product_update' product.pk %}">{{ product.name }}</a></td>
+          <td class="num">{{ product.quantity_in_stock }}</td>
+          <td class="num">{{ product.reorder_level }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">All products are above their reorder level.</div>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+  const ctx = document.getElementById('salesTrendChart');
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: {{ trend_labels|safe }},
+      datasets: [{
+        label: 'Sales ($)',
+        data: {{ trend_values|safe }},
+        borderColor: '#1F3D2B',
+        backgroundColor: 'rgba(31, 61, 43, 0.10)',
+        tension: 0.3,
+        fill: true,
+        pointBackgroundColor: '#C89B3C',
+        pointRadius: 4,
+      }]
+    },
+    options: {
+      plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true } }
+    }
+  });
+</script>
+{% endblock %}

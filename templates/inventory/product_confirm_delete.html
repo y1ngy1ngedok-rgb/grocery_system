@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Delete Product{% endblock %}
+{% block page_title %}Delete Product{% endblock %}
+{% block content %}
+<div class="card" style="max-width:480px;">
+  <p>Are you sure you want to remove <strong>{{ product.name }}</strong> ({{ product.sku }}) from inventory? This cannot be undone.</p>
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-actions">
+      <button type="submit" class="btn btn-danger">Delete Product</button>
+      <a href="{% url 'inventory:product_list' %}" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

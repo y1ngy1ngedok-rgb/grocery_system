@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Stock Purchases{% endblock %}
+{% block page_title %}Stock Purchases{% endblock %}
+{% block page_actions %}
+<a href="{% url 'purchases:purchase_create' %}" class="btn btn-primary">+ Record Purchase</a>
+{% endblock %}
+{% block content %}
+{% if purchases %}
+<table class="ledger">
+  <thead>
+    <tr><th>#</th><th>Supplier</th><th>Recorded By</th><th>Date</th><th class="num">Items</th><th class="num">Total Cost</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for purchase in purchases %}
+    <tr>
+      <td>{{ purchase.pk }}</td>
+      <td>{{ purchase.supplier_name|default:"—" }}</td>
+      <td>{{ purchase.purchased_by.get_full_name|default:purchase.purchased_by.username }}</td>
+      <td class="mono">{{ purchase.purchase_date|date:"Y-m-d H:i" }}</td>
+      <td class="num">{{ purchase.items.count }}</td>
+      <td class="num">${{ purchase.total_cost|floatformat:2 }}</td>
+      <td>
+        <a href="{% url 'purchases:purchase_detail' purchase.pk %}" class="btn btn-secondary btn-sm">View</a>
+        {% if user.is_admin %}<a href="{% url 'purchases:purchase_delete' purchase.pk %}" class="btn btn-danger btn-sm">Delete</a>{% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<div class="empty-state">No purchases recorded yet.</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Inventory{% endblock %}
+{% block page_title %}Inventory{% endblock %}
+{% block page_actions %}
+{% if user.is_admin %}
+<a href="{% url 'inventory:product_create' %}" class="btn btn-primary">+ Add Product</a>
+{% endif %}
+{% endblock %}
+{% block content %}
+
+<form method="get" class="toolbar">
+  <input type="text" name="q" value="{{ query }}" placeholder="Search name or SKU…" class="text-input">
+  <select name="category">
+    <option value="">All categories</option>
+    {% for cat in categories %}
+    <option value="{{ cat.id }}" {% if selected_category == cat.id|stringformat:"s" %}selected{% endif %}>{{ cat.name }}</option>
+    {% endfor %}
+  </select>
+  <label style="display:flex; align-items:center; gap:6px; font-size:13px;">
+    <input type="checkbox" name="low_stock" value="1" {% if show_low_stock %}checked{% endif %}> Low stock only
+  </label>
+  <button type="submit" class="btn btn-secondary">Filter</button>
+  <a href="{% url 'inventory:product_list' %}" class="btn btn-secondary">Reset</a>
+</form>
+
+{% if products %}
+<table class="ledger">
+  <thead>
+    <tr>
+      <th>Product</th><th>SKU</th><th>Category</th>
+      <th class="num">In Stock</th><th class="num">Cost</th><th class="num">Sell Price</th>
+      <th>Status</th>{% if user.is_admin %}<th></th>{% endif %}
+    </tr>
+  </thead>
+  <tbody>
+    {% for product in products %}
+    <tr>
+      <td>{{ product.name }}</td>
+      <td class="mono">{{ product.sku }}</td>
+      <td>{{ product.category|default:"—" }}</td>
+      <td class="num">{{ product.quantity_in_stock }} {{ product.get_unit_display }}</td>
+      <td class="num">${{ product.cost_price }}</td>
+      <td class="num">${{ product.selling_price }}</td>
+      <td>
+        {% if product.is_low_stock %}<span class="tag tag-low">Low stock</span>
+        {% else %}<span class="tag tag-ok">OK</span>{% endif %}
+      </td>
+      {% if user.is_admin %}
+      <td>
+        <a href="{% url 'inventory:product_update' product.pk %}" class="btn btn-secondary btn-sm">Edit</a>
+        <a href="{% url 'inventory:product_delete' product.pk %}" class="btn btn-danger btn-sm">Delete</a>
+      </td>
+      {% endif %}
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<div class="empty-state">No products match these filters.</div>
+{% endif %}
+
+{% endblock %}

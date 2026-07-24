@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Purchase #{{ purchase.pk }}{% endblock %}
+{% block page_title %}Purchase #{{ purchase.pk }}{% endblock %}
+{% block content %}
+<div class="card" style="max-width:680px;">
+  <p><strong>Supplier:</strong> {{ purchase.supplier_name|default:"—" }}</p>
+  <p><strong>Recorded by:</strong> {{ purchase.purchased_by.get_full_name|default:purchase.purchased_by.username }}</p>
+  <p><strong>Date:</strong> {{ purchase.purchase_date|date:"Y-m-d H:i" }}</p>
+  {% if purchase.notes %}<p><strong>Notes:</strong> {{ purchase.notes }}</p>{% endif %}
+
+  <table class="ledger">
+    <thead><tr><th>Product</th><th class="num">Qty</th><th class="num">Unit Cost</th><th class="num">Line Total</th></tr></thead>
+    <tbody>
+      {% for item in purchase.items.all %}
+      <tr>
+        <td>{{ item.product.name }}</td>
+        <td class="num">{{ item.quantity }} {{ item.product.get_unit_display }}</td>
+        <td class="num">${{ item.unit_cost }}</td>
+        <td class="num">${{ item.line_total|floatformat:2 }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+    <tfoot>
+      <tr><td colspan="3" class="text-right"><strong>Total</strong></td><td class="num"><strong>${{ purchase.total_cost|floatformat:2 }}</strong></td></tr>
+    </tfoot>
+  </table>
+
+  <div class="form-actions">
+    <a href="{% url 'purchases:purchase_list' %}" class="btn btn-secondary">Back to Purchases</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,88 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Greenledger{% endblock %} · Grocery Store Management</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body class="{% if not user.is_authenticated %}no-shell{% endif %}">
+{% if user.is_authenticated %}
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark">GL</span>
+      <div class="brand-text">
+        <strong>Greenledger</strong>
+        <span>Grocery Ops</span>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <span class="nav-label">Overview</span>
+      <a href="{% url 'dashboard:home' %}" class="nav-link {% if request.resolver_match.namespace == 'dashboard' %}active{% endif %}">Dashboard</a>
+
+      <span class="nav-label">Operations</span>
+      <a href="{% url 'inventory:product_list' %}" class="nav-link {% if request.resolver_match.namespace == 'inventory' %}active{% endif %}">Inventory</a>
+      <a href="{% url 'purchases:purchase_list' %}" class="nav-link {% if request.resolver_match.namespace == 'purchases' %}active{% endif %}">Stock Purchases</a>
+      <a href="{% url 'sales:sale_list' %}" class="nav-link {% if request.resolver_match.namespace == 'sales' %}active{% endif %}">Sales</a>
+      <a href="{% url 'attendance:home' %}" class="nav-link {% if request.resolver_match.namespace == 'attendance' and request.resolver_match.url_name == 'home' %}active{% endif %}">Attendance</a>
+
+      {% if user.is_admin %}
+      <span class="nav-label">Admin</span>
+      <a href="{% url 'finance:report' %}" class="nav-link {% if request.resolver_match.namespace == 'finance' and request.resolver_match.url_name == 'report' %}active{% endif %}">Financial Reports</a>
+      <a href="{% url 'finance:expense_list' %}" class="nav-link {% if request.resolver_match.namespace == 'finance' and request.resolver_match.url_name == 'expense_list' %}active{% endif %}">Expenses</a>
+      <a href="{% url 'attendance:report' %}" class="nav-link {% if request.resolver_match.namespace == 'attendance' and request.resolver_match.url_name == 'report' %}active{% endif %}">Attendance Report</a>
+      <a href="{% url 'accounts:employee_list' %}" class="nav-link {% if request.resolver_match.namespace == 'accounts' %}active{% endif %}">Employees</a>
+      {% endif %}
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-chip">
+        <span class="user-avatar">{{ user.first_name|default:user.username|first|upper }}</span>
+        <div>
+          <strong>{{ user.get_full_name|default:user.username }}</strong>
+          <span>{{ user.get_role_display }}</span>
+        </div>
+      </div>
+      <form action="{% url 'accounts:logout' %}" method="post">
+        {% csrf_token %}
+        <button type="submit" class="link-button">Sign out</button>
+      </form>
+    </div>
+  </aside>
+
+  <main class="content">
+    {% if messages %}
+    <div class="messages">
+      {% for message in messages %}
+      <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="page-header">
+      <h1>{% block page_title %}{% endblock %}</h1>
+      {% block page_actions %}{% endblock %}
+    </div>
+
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% else %}
+  {% if messages %}
+  <div class="messages standalone">
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% block auth_content %}{% endblock %}
+{% endif %}
+
+<script src="{% static 'js/main.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

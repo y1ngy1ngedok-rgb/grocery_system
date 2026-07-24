@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Delete Employee{% endblock %}
+{% block page_title %}Delete Employee{% endblock %}
+{% block content %}
+<div class="card" style="max-width:480px;">
+  <p>Are you sure you want to delete the account for <strong>{{ employee.get_full_name|default:employee.username }}</strong>? This cannot be undone. Consider unchecking "Active" instead if you just want to disable access.</p>
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-actions">
+      <button type="submit" class="btn btn-danger">Delete Employee</button>
+      <a href="{% url 'accounts:employee_list' %}" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

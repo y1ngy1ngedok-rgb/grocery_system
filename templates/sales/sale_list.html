@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Sales{% endblock %}
+{% block page_title %}Sales{% endblock %}
+{% block page_actions %}
+<a href="{% url 'sales:sale_create' %}" class="btn btn-primary">+ Record Sale</a>
+{% endblock %}
+{% block content %}
+{% if sales %}
+<table class="ledger">
+  <thead>
+    <tr><th>#</th><th>Customer</th><th>Sold By</th><th>Date</th><th class="num">Items</th><th class="num">Total</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for sale in sales %}
+    <tr>
+      <td>{{ sale.pk }}</td>
+      <td>{{ sale.customer_name|default:"Walk-in" }}</td>
+      <td>{{ sale.sold_by.get_full_name|default:sale.sold_by.username }}</td>
+      <td class="mono">{{ sale.sale_date|date:"Y-m-d H:i" }}</td>
+      <td class="num">{{ sale.items.count }}</td>
+      <td class="num">${{ sale.total_amount|floatformat:2 }}</td>
+      <td>
+        <a href="{% url 'sales:sale_detail' sale.pk %}" class="btn btn-secondary btn-sm">View</a>
+        {% if user.is_admin %}<a href="{% url 'sales:sale_delete' sale.pk %}" class="btn btn-danger btn-sm">Void</a>{% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<div class="empty-state">No sales recorded yet.</div>
+{% endif %}
+{% endblock %}
